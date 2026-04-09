@@ -14,6 +14,7 @@ export const useUserStore = defineStore('user', () => {
    */
   async function login(params: LoginParams) {
     const res = await loginApi(params);
+    // 拦截器已返回 response.data，所以这里是 { success, data: { accessToken, ... }, message }
     const { accessToken, refreshToken, user } = res.data;
     setTokens(accessToken, refreshToken);
     userInfo.value = user;
@@ -48,7 +49,7 @@ export const useUserStore = defineStore('user', () => {
    */
   async function fetchUserInfo() {
     const res = await getUserInfoApi();
-    userInfo.value = res.data.data;
+    userInfo.value = res.data;
     isLoggedIn.value = true;
   }
 

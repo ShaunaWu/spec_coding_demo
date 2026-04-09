@@ -38,7 +38,8 @@ request.interceptors.request.use(
 // 响应拦截器：处理 401 自动刷新
 request.interceptors.response.use(
   (response: AxiosResponse) => {
-    return response;
+    // 直接返回 response.data，方便调用方使用
+    return response.data;
   },
   async (error) => {
     const originalRequest = error.config;

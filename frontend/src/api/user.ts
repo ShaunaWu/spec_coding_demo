@@ -35,8 +35,9 @@ export function registerApi(data: RegisterParams) {
 
 /**
  * 用户登录
+ * 返回格式: { success: true, data: LoginResult, message: string }
  */
-export function loginApi(data: LoginParams): Promise<{ data: LoginResult }> {
+export function loginApi(data: LoginParams): Promise<{ success: boolean; data: LoginResult; message: string }> {
   return request.post('/users/login', data);
 }
 
