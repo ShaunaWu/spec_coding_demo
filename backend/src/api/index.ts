@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import userRoutes from './modules/user/user.routes';
+import roomRoutes from './modules/room/room.routes';
 
 const router = Router();
 
 // 用户相关路由
 router.use('/users', userRoutes);
+
+// 会议室管理路由（需要管理员权限）
+router.use('/rooms', roomRoutes);
 
 // 健康检查
 router.get('/health', (_req, res) => {

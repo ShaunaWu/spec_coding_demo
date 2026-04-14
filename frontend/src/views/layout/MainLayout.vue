@@ -19,7 +19,7 @@
           <span>首页概览</span>
         </el-menu-item>
 
-        <el-menu-item index="/rooms" disabled>
+        <el-menu-item index="/rooms">
           <el-icon><OfficeBuilding /></el-icon>
           <span>会议室浏览</span>
         </el-menu-item>
@@ -29,7 +29,7 @@
           <span>我的会议</span>
         </el-menu-item>
 
-        <el-menu-item v-if="isAdmin" index="/room-manage" disabled>
+        <el-menu-item v-if="isAdmin" index="/room-manage">
           <el-icon><Setting /></el-icon>
           <span>会议室管理</span>
         </el-menu-item>

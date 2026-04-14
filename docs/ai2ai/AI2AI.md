@@ -1,10 +1,130 @@
 # AI 工作记录
 
-> 最后更新：2026-04-09
+> 最后更新：2026-04-14
 
 ---
 
 ## 工作总结
+
+### Phase 3 - 会议室浏览功能 (已完成)
+
+**完成时间**：2026-04-14
+
+#### 3.1 后端浏览 API
+
+- **Reservation Repository**：`backend/src/repository/reservation/reservation.repository.ts`（新建）
+  - 查询指定会议室当前时间段预约记录
+  - 查询当前和下一场会议信息
+  - 查询今日所有预约（用于时间轴展示）
+
+- **Room Repository**：扩展筛选参数
+  - 新增 `BrowseQueryParams` 类型（容量范围、设施类型筛选）
+  - 新增 `findAllForBrowse` 方法（支持容量/设施筛选）
+  - 新增 `findAllFacilityTypes` 方法
+
+- **Room Service**：新增浏览方法和实时状态计算
+  - `browseRooms` - 浏览列表（含实时状态计算）
+  - `browseRoomById` - 浏览详情（含时间轴数据）
+  - `getAvailableFacilityTypes` - 获取可用设施类型
+  - 实时状态枚举：FREE/RESERVED/IN_USE/UNAVAILABLE
+
+- **Validator**：新增 `browseQuerySchema`（容量范围、设施类型校验）
+
+- **Controller/Routes**：新增浏览路由组
+  - 浏览路由仅需 `authMiddleware`（所有登录用户可访问）
+  - 管理路由保持 `adminMiddleware`（管理员专用）
+
+#### 3.2 前端浏览页面
+
+- **API 封装**：`frontend/src/api/room.ts` 扩展
+  - 新增浏览相关类型（RoomRealtimeStatus、RoomWithStatus、BrowseQueryParams）
+  - 新增 API 函数（browseRoomsApi、browseRoomByIdApi、getAvailableFacilityTypesApi）
+
+- **页面组件**：
+  - `RoomBrowseView.vue` - 浏览首页（筛选+卡片网格+状态统计+分页）
+  - `RoomBrowseDetail.vue` - 详情页（实时状态+会议信息+时间轴）
+  - `RoomCard.vue` - 会议室卡片组件（含实时状态标识）
+  - `RoomFilter.vue` - 筛选组件（楼层/容量/设施/搜索）
+
+- **路由配置**：新增 `/rooms` 和 `/rooms/:id` 路由
+- **菜单启用**：`MainLayout.vue` 启用"会议室浏览"菜单
+
+#### API 端点清单（新增）
+
+| 方法 | 路径 | 说明 | 权限 |
+|------|------|------|------|
+| GET | /api/rooms/browse | 浏览会议室列表（含实时状态） | 登录用户 |
+| GET | /api/rooms/browse/:id | 浏览会议室详情（含实时状态） | 登录用户 |
+| GET | /api/rooms/browse/facility-types | 获取可用设施类型列表 | 登录用户 |
+
+#### 实时状态计算逻辑
+
+- **FREE（空闲）**：会议室状态为 AVAILABLE，无当前时间段预约
+- **RESERVED（已预约）**：有待开始的预约（PENDING 状态）
+- **IN_USE（使用中）**：有进行中的预约（CHECKED_IN/IN_PROGRESS 状态）
+- **UNAVAILABLE（不可用）**：会议室状态为 MAINTENANCE/DISABLED
+
+#### 关键技术决策
+
+1. **路由分离**：浏览路由 `/browse` 前缀独立于管理路由，权限控制分离
+2. **路由顺序**：`/browse` 路由定义在 `/:id` 路由之前，避免被参数路由匹配
+3. **状态计算**：后端批量计算实时状态，避免前端 N+1 查询
+4. **时间轴展示**：详情页展示今日所有预约，可视化空闲/已预约时段
+
+---
+
+### Phase 2 - 会议室管理功能 (已完成)
+
+**完成时间**：2026-04-14
+
+#### 2.1 后端会议室 CRUD API
+
+- **数据访问层**：`backend/src/repository/room/room.repository.ts`
+  - 会议室 CRUD 操作（含设施关联查询）
+  - 设施管理（添加/更新/删除）
+  - 楼层列表查询
+
+- **业务逻辑层**：`backend/src/service/room/room.service.ts`
+  - 会议室创建/更新校验（名称唯一性、可用时段）
+  - 设施数量校验
+  - 状态管理
+
+- **API 层**：
+  - `backend/src/api/validators/room.validator.ts` - Zod 参数校验
+  - `backend/src/api/middlewares/role.middleware.ts` - 管理员权限中间件
+  - `backend/src/api/modules/room/room.controller.ts` - 控制器
+  - `backend/src/api/modules/room/room.routes.ts` - 路由定义
+
+#### 2.2 前端会议室管理页面
+
+- **API 封装**：`frontend/src/api/room.ts`
+- **页面组件**：
+  - `RoomListView.vue` - 列表页（搜索、筛选、分页）
+  - `RoomEditView.vue` - 创建/编辑页（含设施配置）
+  - `RoomDetailView.vue` - 详情页
+- **路由配置**：`frontend/src/router/index.ts`（4 个路由）
+- **菜单启用**：`frontend/src/views/layout/MainLayout.vue`
+
+#### 2.3 示例数据
+
+- 种子脚本：`backend/src/infrastructure/seeds/room.seed.ts`
+- 包含 8 个会议室（不同楼层、容量、设施配置）
+
+#### API 端点清单
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | /api/rooms | 会议室列表（分页、筛选） |
+| GET | /api/rooms/:id | 会议室详情 |
+| POST | /api/rooms | 创建会议室 |
+| PUT | /api/rooms/:id | 更新会议室 |
+| DELETE | /api/rooms/:id | 删除会议室 |
+| GET | /api/rooms/floors | 楼层列表 |
+| POST | /api/rooms/:id/facilities | 添加设施 |
+| PUT | /api/rooms/:id/facilities/:facilityId | 更新设施 |
+| DELETE | /api/rooms/:id/facilities/:facilityId | 删除设施 |
+
+---
 
 ### Phase 1 - 项目初始化与基础架构 (已完成)
 
@@ -68,10 +188,23 @@
 | `backend/src/server.ts` | HTTP 服务启动 |
 | `backend/src/api/index.ts` | 路由注册汇总 |
 | `backend/src/service/user/user.service.ts` | 用户业务逻辑 |
+| `backend/src/service/room/room.service.ts` | 会议室业务逻辑（含浏览功能） |
+| `backend/src/repository/room/room.repository.ts` | 会议室数据访问 |
+| `backend/src/repository/reservation/reservation.repository.ts` | 预约数据访问（Phase 3 新增） |
+| `backend/src/api/modules/room/room.routes.ts` | 会议室路由（含浏览路由组） |
+| `backend/src/api/middlewares/role.middleware.ts` | 角色权限中间件 |
 | `backend/src/shared/utils/jwt.util.ts` | JWT 工具 |
 | `frontend/src/api/request.ts` | Axios 封装 |
+| `frontend/src/api/room.ts` | 会议室 API 封装（含浏览 API） |
 | `frontend/src/stores/user.ts` | 用户状态管理 |
 | `frontend/src/router/index.ts` | 路由配置 |
+| `frontend/src/views/room-manage/RoomListView.vue` | 会议室管理列表页 |
+| `frontend/src/views/room-manage/RoomEditView.vue` | 会议室编辑页 |
+| `frontend/src/views/room-manage/RoomDetailView.vue` | 会议室管理详情页 |
+| `frontend/src/views/room-browse/RoomBrowseView.vue` | 会议室浏览首页（Phase 3 新增） |
+| `frontend/src/views/room-browse/RoomBrowseDetail.vue` | 会议室浏览详情页（Phase 3 新增） |
+| `frontend/src/views/room-browse/components/RoomCard.vue` | 会议室卡片组件（Phase 3 新增） |
+| `frontend/src/views/room-browse/components/RoomFilter.vue` | 筛选组件（Phase 3 新增） |
 
 ---
 
@@ -82,6 +215,9 @@
 3. **Token 黑名单**：登出时将 Access Token 加入 Redis 黑名单，TTL 为 Token 剩余有效期
 4. **Axios 401 刷新**：使用请求队列机制，避免并发请求时多次刷新
 5. **Element Plus 按需导入**：通过 unplugin-auto-import + unplugin-vue-components 实现
+6. **会议室管理权限**：所有会议室管理 API 需管理员权限，通过 role.middleware 校验
+7. **设施配置设计**：设施作为会议室子资源，支持单独 CRUD 操作
+8. **前端路由权限**：会议室管理页面添加 `requiresAdmin: true` meta 标识
 
 ---
 

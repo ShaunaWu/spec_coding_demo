@@ -27,6 +27,44 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/home/HomeView.vue'),
         meta: { title: '首页' },
       },
+      // 会议室浏览（所有用户）
+      {
+        path: 'rooms',
+        name: 'RoomBrowse',
+        component: () => import('@/views/room-browse/RoomBrowseView.vue'),
+        meta: { title: '会议室浏览' },
+      },
+      {
+        path: 'rooms/:id',
+        name: 'RoomBrowseDetail',
+        component: () => import('@/views/room-browse/RoomBrowseDetail.vue'),
+        meta: { title: '会议室详情' },
+      },
+      // 会议室管理（管理员）
+      {
+        path: 'room-manage',
+        name: 'RoomManage',
+        component: () => import('@/views/room-manage/RoomListView.vue'),
+        meta: { title: '会议室管理', requiresAdmin: true },
+      },
+      {
+        path: 'room-manage/create',
+        name: 'RoomCreate',
+        component: () => import('@/views/room-manage/RoomEditView.vue'),
+        meta: { title: '新建会议室', requiresAdmin: true },
+      },
+      {
+        path: 'room-manage/edit/:id',
+        name: 'RoomEdit',
+        component: () => import('@/views/room-manage/RoomEditView.vue'),
+        meta: { title: '编辑会议室', requiresAdmin: true },
+      },
+      {
+        path: 'room-manage/detail/:id',
+        name: 'RoomDetail',
+        component: () => import('@/views/room-manage/RoomDetailView.vue'),
+        meta: { title: '会议室详情', requiresAdmin: true },
+      },
     ],
   },
 ];
