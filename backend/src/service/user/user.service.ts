@@ -94,20 +94,20 @@ class UserService {
    */
   async refreshToken(token: string): Promise<{ accessToken: string; refreshToken: string }> {
     // 验证 Refresh Token
-    const payload = verifyToken<{ sub: string; type: 'refresh' }>(token);
+    const payload = verifyToken<{ userId: string; type: 'refresh' }>(token);
 
     if (payload.type !== 'refresh') {
       throw new AuthenticationError('无效的 Refresh Token');
     }
 
     // 检查 Token 是否在 Redis 中
-    const isValid = await validateRefreshToken(payload.sub, token);
+    const isValid = await validateRefreshToken(payload.userId, token);
     if (!isValid) {
       throw new AuthenticationError('Refresh Token 已失效');
     }
 
     // 查找用户
-    const user = await userRepository.findById(payload.sub);
+    const user = await userRepository.findById(payload.userId);
     if (!user) {
       throw new NotFoundError('用户');
     }

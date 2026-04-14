@@ -4,18 +4,19 @@ import { cache } from '../../infrastructure/cache/redis.client';
 import { AuthenticationError } from '../errors';
 
 export interface TokenPayload {
-  sub: string;
+  userId: string;
   email: string;
   role: string;
   type: 'access' | 'refresh';
 }
 
 export interface AccessTokenPayload extends TokenPayload {
+  userId: string;
   type: 'access';
 }
 
 export interface RefreshTokenPayload {
-  sub: string;
+  userId: string;
   type: 'refresh';
 }
 
@@ -28,7 +29,7 @@ export function generateAccessToken(payload: {
   role: string;
 }): string {
   const tokenPayload: AccessTokenPayload = {
-    sub: payload.userId,
+    userId: payload.userId,
     email: payload.email,
     role: payload.role,
     type: 'access',
@@ -46,7 +47,7 @@ export function generateAccessToken(payload: {
  */
 export async function generateRefreshToken(userId: string): Promise<string> {
   const tokenPayload: RefreshTokenPayload = {
-    sub: userId,
+    userId,
     type: 'refresh',
   };
 
