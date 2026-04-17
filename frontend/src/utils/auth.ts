@@ -28,5 +28,5 @@ export function removeTokens(): void {
 }
 
 export function isAuthenticated(): boolean {
-  return !!getAccessToken();
+  return getAccessToken() !== null;
 }

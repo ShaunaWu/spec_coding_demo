@@ -102,9 +102,9 @@
 
       <!-- 操作按钮 -->
       <div class="action-section">
-        <el-button type="primary" size="large" disabled>
+        <el-button type="primary" size="large" @click="goToReserve">
           <el-icon><Calendar /></el-icon>
-          预约此会议室（Phase 4 开放）
+          预约此会议室
         </el-button>
       </div>
     </template>
@@ -150,6 +150,14 @@ const statusLabel = computed(() => room.value ? realtimeStatusLabels[room.value.
 // 返回列表
 function goBack() {
   router.push('/rooms');
+}
+
+// 跳转到预约页
+function goToReserve() {
+  router.push({
+    name: 'ReservationCreate',
+    query: { roomId: route.params.id as string, from: 'detail' },
+  });
 }
 
 // 格式化时间

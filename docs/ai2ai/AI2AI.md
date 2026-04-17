@@ -1,12 +1,86 @@
 # AI 工作记录
 
-> 最后更新：2026-04-14
+> 最后更新：2026-04-15
 
 ---
 
 ## 工作总结
 
-### Phase 3 - 会议室浏览功能 (已完成)
+### Phase 4 - 会议室预约功能 (已完成)
+
+**完成时间**：2026-04-15
+
+#### 4.1 后端预约 API
+
+- **常量定义**：`backend/src/shared/constants/reservation.ts`
+  - 预约状态枚举（PENDING/CHECKED_IN/IN_PROGRESS/COMPLETED/CANCELLED/NO_SHOW/AUTO_RELEASED）
+  - 状态标签映射（中文显示）
+  - 最大预约时长（4小时）、最大提前天数（30天）、每日最大预约数（5次）
+
+- **参数校验**：`backend/src/api/validators/reservation.validator.ts`
+  - `createReservationSchema`：roomId/date/start/end/title/attendeeCount/description 校验
+  - `reservationIdSchema`：预约 ID 校验
+  - `dateQuerySchema`：日期查询校验
+  - 使用 Zod 进行类型安全的请求验证
+
+- **数据访问层**：`backend/src/repository/reservation/reservation.repository.ts`
+  - `findAvailableSlots`：查询指定日期可用时间段
+  - `findConflictingReservations`：冲突检测
+  - `findTodayReservationsForRoom`：今日预约列表
+  - `countUserReservationsByDate`：用户每日预约计数
+  - `createWithWaitlist`：创建预约 + 候补记录
+  - `addToWaitlist`：加入候补
+  - `findByIdWithDetails`：含关联详情的预约查询
+  - `findByUserId`：按用户 ID 查询
+
+- **业务逻辑层**：`backend/src/service/reservation/reservation.service.ts`
+  - `getAvailableTimeSlots`：获取可用时段（含规则校验）
+  - `createReservation`：创建预约（冲突检测+规则验证+候补）
+  - `joinWaitlist`：加入候补队列
+  - `getReservationDetail`：预约详情（含会议室信息）
+  - `getUserReservations`：我的预约列表
+  - 规则校验：4 小时上限、30 天上限、5 次/日、容量校验
+
+- **API 层**：
+  - `backend/src/api/modules/reservation/reservation.controller.ts`：控制器
+  - `backend/src/api/modules/reservation/reservation.routes.ts`：路由定义
+  - 路由注册到 `backend/src/api/index.ts`
+
+#### 4.2 前端预约页面
+
+- **API 封装**：`frontend/src/api/reservation.ts`
+  - 类型定义（Reservation、TimeSlot、CreateReservationDto 等）
+  - API 函数（create/join-waitlist/detail/my-list/slots）
+  - 状态常量和中文映射
+
+- **页面组件**：
+  - `ReservationCreate.vue` - 创建预约页（日期选择+时间槽选择+表单提交+候补入口）
+  - `ReservationDetail.vue` - 预约详情页（状态展示+操作按钮+会议室信息+取消弹窗）
+  - `components/TimeSlotSelector.vue` - 时间段选择器（30分钟粒度+冲突标记+已占用展示）
+  - `components/ReservationForm.vue` - 预约表单（主题/参会人数/描述+校验）
+
+- **路由配置**：新增 `/reservation/create` 和 `/reservation/:id`
+- **预约入口**：`RoomBrowseDetail.vue` 的"预约此会议室"按钮已激活，点击跳转到预约页并传递 roomId
+
+#### API 端点清单（Phase 4 新增）
+
+| 方法 | 路径 | 说明 | 权限 |
+|------|------|------|------|
+| GET | /api/reservations/slots?roomId=&date= | 查询可用时间槽 | 登录用户 |
+| POST | /api/reservations | 创建预约 | 登录用户 |
+| POST | /api/reservations/:id/waitlist | 加入候补 | 登录用户 |
+| GET | /api/reservations/:id | 预约详情 | 登录用户 |
+| GET | /api/reservations/me | 我的预约列表 | 登录用户 |
+
+#### 关键技术决策
+
+1. **时间槽粒度**：以 30 分钟为最小单位生成时间槽，前端可视化展示
+2. **冲突检测策略**：后端在创建前检测重叠区间，返回冲突信息；前端实时展示已占用时段
+3. **候补机制**：当时间冲突时提供"加入候备"选项，后端自动管理候补队列
+4. **规则校验位置**：Service 层统一执行业务规则校验，Repository 只负责数据访问
+5. **表单组件拆分**：ReservationForm 作为独立子组件，通过事件向上传递表单数据
+
+---
 
 **完成时间**：2026-04-14
 
@@ -205,6 +279,16 @@
 | `frontend/src/views/room-browse/RoomBrowseDetail.vue` | 会议室浏览详情页（Phase 3 新增） |
 | `frontend/src/views/room-browse/components/RoomCard.vue` | 会议室卡片组件（Phase 3 新增） |
 | `frontend/src/views/room-browse/components/RoomFilter.vue` | 筛选组件（Phase 3 新增） |
+| `backend/src/shared/constants/reservation.ts` | 预约常量定义（Phase 4 新增） |
+| `backend/src/api/validators/reservation.validator.ts` | 预约参数校验（Phase 4 新增） |
+| `backend/src/service/reservation/reservation.service.ts` | 预约业务逻辑（Phase 4 新增） |
+| `backend/src/api/modules/reservation/reservation.controller.ts` | 预约控制器（Phase 4 新增） |
+| `backend/src/api/modules/reservation/reservation.routes.ts` | 预约路由（Phase 4 新增） |
+| `frontend/src/api/reservation.ts` | 预约 API 封装（Phase 4 新增） |
+| `frontend/src/views/reservation/ReservationCreate.vue` | 创建预约页（Phase 4 新增） |
+| `frontend/src/views/reservation/ReservationDetail.vue` | 预约详情页（Phase 4 新增） |
+| `frontend/src/views/reservation/components/TimeSlotSelector.vue` | 时间槽选择器（Phase 4 新增） |
+| `frontend/src/views/reservation/components/ReservationForm.vue` | 预约表单组件（Phase 4 新增） |
 
 ---
 

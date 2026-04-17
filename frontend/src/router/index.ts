@@ -40,6 +40,20 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/room-browse/RoomBrowseDetail.vue'),
         meta: { title: '会议室详情' },
       },
+      // 预约功能
+      {
+        path: 'reservation/create',
+        name: 'ReservationCreate',
+        component: () => import('@/views/reservation/ReservationCreate.vue'),
+        meta: { title: '预约会议室' },
+      },
+      {
+        path: 'reservation/:id',
+        name: 'ReservationDetail',
+        component: () => import('@/views/reservation/ReservationDetail.vue'),
+        meta: { title: '预约详情' },
+      },
+
       // 会议室管理（管理员）
       {
         path: 'room-manage',
